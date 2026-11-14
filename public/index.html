@@ -129,6 +129,7 @@
         <button data-tab="products" class="tab">Produtos</button>
         <button data-tab="catalogs" class="tab">Catálogos</button>
         <button data-tab="customers" class="tab">Clientes integrados</button>
+        <button data-tab="customers-rest" class="tab">Clientes via REST</button>
       </nav>
 
       <section id="import" class="panel grid gap-6">
@@ -189,6 +190,23 @@
         <div>
           <h2 class="mb-3 text-xl font-semibold">Execuções da integração</h2>
           <div id="customer-runs" class="overflow-x-auto rounded-xl border border-slate-800"></div>
+        </div>
+      </section>
+
+      <section id="customers-rest" class="panel hidden grid gap-6">
+        <div class="rounded-xl border border-slate-800 bg-slate-900 p-6">
+          <h2 class="text-xl font-semibold">Clientes do Grupo 1 via REST</h2>
+          <p class="mt-2 text-sm text-slate-400">Consulte a API de Clientes e acompanhe os registros gravados por esta integração.</p>
+          <button id="run-customers-rest" class="mt-5 rounded-lg bg-cyan-500 px-5 py-2.5 font-semibold text-slate-950 hover:bg-cyan-400 disabled:opacity-50">Sincronizar via API</button>
+          <p id="customers-rest-feedback" role="status" class="mt-4 hidden rounded-lg px-4 py-3 text-sm"></p>
+        </div>
+        <div>
+          <h2 class="mb-3 text-xl font-semibold">Clientes sincronizados</h2>
+          <div id="customers-rest-list" class="overflow-x-auto rounded-xl border border-slate-800"></div>
+        </div>
+        <div>
+          <h2 class="mb-3 text-xl font-semibold">Últimas execuções</h2>
+          <div id="customers-rest-runs" class="overflow-x-auto rounded-xl border border-slate-800"></div>
         </div>
       </section>
 

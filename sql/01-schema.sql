@@ -126,6 +126,19 @@ CREATE TABLE IF NOT EXISTS clientes_integrados (
   integrado_em TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS clientes_integrados_rest (
+  LIKE clientes_integrados INCLUDING ALL
+);
+
+CREATE TABLE IF NOT EXISTS integracoes_clientes_rest (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  executado_em TIMESTAMPTZ NOT NULL DEFAULT now(),
+  total INTEGER NOT NULL,
+  gravados INTEGER NOT NULL,
+  erros JSONB NOT NULL,
+  falha TEXT
+);
+
 CREATE TABLE IF NOT EXISTS integracoes (
   id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   origem VARCHAR(80) NOT NULL,

@@ -329,6 +329,8 @@ document.querySelectorAll(".tab").forEach((button) =>
     if (button.dataset.tab === "catalogs") await loadCatalog();
     if (button.dataset.tab === "sales") await loadSales();
     if (button.dataset.tab === "customers") await loadCustomers();
+    if (button.dataset.tab === "customers-rest") await loadRestCustomers().catch((error) =>
+      showFeedback($("#customers-rest-feedback"), error.message, "error"));
   }),
 );
 
@@ -433,7 +435,7 @@ $("#products-list").addEventListener("click", async (event) => {
   }
   if (deactivate) {
     try {
-      await api(`/api/produtos/${deactivate.dataset.deactivateProduct}`, { method: "DELETE" });
+      await api(`/api/produtos/${deactivate.dataset.deactivateProduct}/desativar`, { method: "PATCH" });
       showFeedback($("#product-feedback"), "Produto desativado. O Grupo 5 poderá perceber essa alteração.");
       await loadProducts();
     } catch (error) {
@@ -496,6 +498,39 @@ $("#catalog-list").addEventListener("click", async (event) => {
     } catch (error) {
       showFeedback($("#catalog-feedback"), error.message, "error");
     }
+  }
+});
+
+async function loadRestCustomers() {
+  const { clientes, execucoes } = await api("/api/integracao-rest/clientes");
+  $("#customers-rest-list").innerHTML = table(clientes, [
+    { label: "ID de origem", key: "id_cliente_origem" },
+    { label: "Nome", key: "nome" },
+    { label: "E-mail", key: "email" },
+    { label: "Cidade", key: "cidade" },
+    { label: "Situação", render: (row) => row.ativo ? "Ativo" : "Inativo" },
+  ]);
+  $("#customers-rest-runs").innerHTML = table(execucoes, [
+    { label: "Execução", key: "id" },
+    { label: "Recebidos", key: "total" },
+    { label: "Gravados", key: "gravados" },
+    { label: "Resultado", render: (row) => row.falha ? escapeHtml(row.falha) :
+      row.erros.length ? row.erros.map((error) => escapeHtml(`Linha ${error.linha}: ${error.motivo}`)).join("<br>") : "Concluída" },
+  ]);
+}
+
+$("#run-customers-rest").addEventListener("click", async (event) => {
+  const button = event.currentTarget;
+  const feedback = $("#customers-rest-feedback");
+  button.disabled = true;
+  try {
+    const run = await api("/api/integracao-rest/clientes/executar", { method: "POST" });
+    showFeedback(feedback, `${run.gravados} de ${run.total} registro(s) gravado(s); ${run.erros.length} rejeitado(s).`);
+  } catch (error) {
+    showFeedback(feedback, error.message, "error");
+  } finally {
+    await loadRestCustomers().catch((error) => showFeedback(feedback, error.message, "error"));
+    button.disabled = false;
   }
 });
 
