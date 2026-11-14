@@ -53,7 +53,19 @@ O Grupo 5 precisa alcançar o servidor PostgreSQL do Grupo 3 por rede ou túnel 
 
 ## APIs
 
-- `GET/POST /api/produtos`, `GET/PUT/DELETE /api/produtos/:id` — cadastro de produtos; DELETE desativa.
+### Nova integração REST
+
+O [contrato REST de Produtos](docs/contrato-rest-grupo3-grupo5.md) descreve as rotas, os tipos JSON e os erros para o Grupo 5. A [coleção do Postman](docs/grupo5-produtos.postman_collection.json) contém as consultas e os testes de erro.
+
+- Configure `GRUPO1_REST_URL` no `.env` com a URL do Grupo 1 terminada em `/api/v1/clientes`. Preencha `GRUPO1_REST_API_KEY` com a chave de leitura recebida. Reinicie a aplicação e execute a sincronização na aba **Clientes via REST**.
+- A sincronização usa `X-API-Key` e lê todas as páginas de `dados`. Grava ID, nome, e-mail, cidade do endereço, situação e data de atualização. `ATIVO` vira `true` e `INATIVO` e `BLOQUEADO` viram `false`. Clientes ausentes não são desativados. A aba **Clientes integrados** mantém o fluxo PostgreSQL anterior.
+- Para o Grupo 5, defina `GRUPO5_REST_TOKEN` e reinicie o servidor. A API de consulta inicia separadamente em `127.0.0.1:3001` (ou na porta `GRUPO5_REST_PORT`). Com `Authorization: Bearer <token>`, consulte `GET /api/v1/produtos` ou `GET /api/v1/produtos/:id`. A resposta usa os oito campos do contrato anterior; `preco` é texto decimal e produtos desativados permanecem consultáveis com `ativo: false`. Confirme esse formato com o Grupo 5.
+- Para uma demonstração remota, execute `cloudflared tunnel --url http://127.0.0.1:3001` com a API rodando e compartilhe a URL HTTPS gerada e o token por canal privado. A URL é temporária; mantenha o PC, PostgreSQL, Node e túnel ativos. Use a porta da API de consulta, não a do painel administrativo nem a do PostgreSQL. O script TCP antigo continua sendo para o trabalho anterior.
+
+### Rotas do painel
+
+- `GET/POST /api/produtos`, `GET/PUT/DELETE /api/produtos/:id` — cadastro de produtos. DELETE remove o registro do banco.
+- `PATCH /api/produtos/:id/desativar` — desativa o produto sem removê-lo do catálogo consultável.
 - `GET/POST /api/catalogos/:tipo`, `PUT/DELETE /api/catalogos/:tipo/:chave` — CRUD de categorias, marcas, fornecedores e unidades.
 - `GET /api/produtos/export/csv` — exportação legada.
 - `POST /api/integracao-clientes/executar` — executa a integração de clientes.
