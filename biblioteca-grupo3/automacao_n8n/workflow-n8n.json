@@ -1,0 +1,58 @@
+{
+  "name": "Biblioteca - Registrar empréstimo",
+  "nodes": [
+    {
+      "id": "7df315e3-40b0-4a09-836b-671708f35c7c",
+      "name": "Receber empréstimo",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "a2ffda56-e404-49f9-8c95-272239915c76",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "biblioteca-emprestimos",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "91af61dd-34c5-4f42-a098-a94dca86f205",
+      "name": "Formatar confirmação",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [240, 0],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {"id": "10c61ce0-f838-4bd2-8b42-d49c9d87e611", "name": "eventoId", "type": "number", "value": "={{ $json.body.eventoId }}"},
+            {"id": "df572ca0-21b5-46d9-93f6-92380feda500", "name": "emprestimoId", "type": "number", "value": "={{ $json.body.emprestimoId }}"},
+            {"id": "d392ebec-2975-409d-95f7-f0daea58cabc", "name": "detalhe", "type": "string", "value": "={{ 'Confirmação do empréstimo #' + $json.body.emprestimoId + ' gravada pelo n8n.' }}"}
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "dac75b56-528c-4a53-9625-a119cca0a5a1",
+      "name": "Gravar confirmação na API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 0],
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/integracoes/n8n/confirmacoes",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {"timeout": 10000}
+      }
+    }
+  ],
+  "connections": {
+    "Receber empréstimo": {"main": [[{"node": "Formatar confirmação", "type": "main", "index": 0}]]},
+    "Formatar confirmação": {"main": [[{"node": "Gravar confirmação na API", "type": "main", "index": 0}]]}
+  },
+  "active": false,
+  "settings": {"executionOrder": "v1"}
+}

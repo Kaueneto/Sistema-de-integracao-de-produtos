@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Biblioteca | Grupo 3</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/app.js" type="module"></script>
+</head>
+<body>
+  <header class="topo">
+    <div class="marca">Biblioteca</div>
+    <span class="grupo">Grupo 3</span>
+  </header>
+  <main>
+
+    <div class="colunas">
+      <div class="painel operacoes">
+        <div class="abas" role="tablist" aria-label="Operações da biblioteca">
+          <button type="button" id="aba-movimentacoes" role="tab" aria-selected="true" aria-controls="painel-movimentacoes">Movimentações</button>
+          <button type="button" id="aba-leitor" role="tab" aria-selected="false" aria-controls="painel-leitor" tabindex="-1">Cadastro de leitor</button>
+          <button type="button" id="aba-livro" role="tab" aria-selected="false" aria-controls="painel-livro" tabindex="-1">Cadastro de livro</button>
+        </div>
+        <section id="painel-movimentacoes" role="tabpanel" aria-labelledby="aba-movimentacoes">
+          <h2>Registrar empréstimo</h2>
+          <form id="form-emprestimo">
+            <label for="leitor">Leitor</label>
+            <select id="leitor" name="leitor" required></select>
+            <label for="livro">Livro disponível</label>
+            <select id="livro" name="livro" required></select>
+            <button type="submit">Registrar empréstimo</button>
+          </form>
+          <p id="status-movimentacoes" class="mensagem" role="status"></p>
+          <h3>Empréstimos do leitor</h3>
+          <div class="tabela">
+            <table>
+              <thead><tr><th scope="col">Livro</th><th scope="col">Situação</th><th scope="col">Ação</th></tr></thead>
+              <tbody id="emprestimos"><tr><td colspan="3">Selecione um leitor.</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+        <section id="painel-leitor" role="tabpanel" aria-labelledby="aba-leitor" hidden>
+          <h2>Novo leitor</h2>
+          <form id="form-leitor">
+            <label for="nome">Nome</label>
+            <input id="nome" name="nome" maxlength="150" required>
+            <button type="submit">Cadastrar leitor</button>
+            <p id="status-leitor" class="mensagem" role="status"></p>
+          </form>
+        </section>
+        <section id="painel-livro" role="tabpanel" aria-labelledby="aba-livro" hidden>
+          <h2>Novo livro</h2>
+          <form id="form-livro">
+            <label for="titulo">Título</label>
+            <input id="titulo" name="titulo" maxlength="150" required>
+            <label for="autor">Autor</label>
+            <input id="autor" name="autor" maxlength="150" required>
+            <button type="submit">Cadastrar livro</button>
+            <p id="status-livro" class="mensagem" role="status"></p>
+          </form>
+        </section>
+      </div>
+      <section class="painel" id="atividade" aria-labelledby="titulo-atividade">
+        <div class="cabecalho-painel">
+          <h2 id="titulo-atividade">Atividade recente</h2>
+          <button type="button" id="atualizar" class="secundario">Atualizar</button>
+        </div>
+        <p class="descricao">Acompanhe os registros do GraphQL, da fila e do n8n.</p>
+        <div class="atalhos-integracao">
+          <button type="button" id="ver-rabbitmq" class="secundario" aria-haspopup="dialog">Mensagens RabbitMQ</button>
+          <button type="button" id="ver-n8n" class="secundario" aria-haspopup="dialog">Fluxo n8n</button>
+        </div>
+        <p id="status-atividade" class="mensagem" role="status"></p>
+        <ul id="atividades" class="atividades"><li>Carregando atividade…</li></ul>
+      </section>
+    </div>
+  </main>
+  <dialog id="integracao" aria-labelledby="titulo-integracao">
+    <div class="cabecalho-painel">
+      <h2 id="titulo-integracao"></h2>
+      <form method="dialog"><button class="secundario" autofocus>Fechar</button></form>
+    </div>
+    <section id="integracao-rabbitmq" hidden>
+      <p class="descricao">Fila <code>biblioteca.movimentacoes</code></p>
+      <p id="mensagens-vazias" class="descricao">Os eventos aparecem aqui assim que forem publicados ou recebidos.</p>
+      <div id="mensagem-rabbitmq" hidden>
+        <label for="evento-rabbitmq">Evento</label>
+        <select id="evento-rabbitmq"></select>
+        <h3>Conteúdo da mensagem</h3>
+        <pre class="mensagem-json"><code id="evento-json"></code></pre>
+        <h3>Etapas registradas</h3>
+        <ul id="etapas-rabbitmq" class="registros-integracao"></ul>
+      </div>
+    </section>
+    <section id="integracao-n8n" hidden>
+      <p class="descricao">Workflow Biblioteca - Registrar empréstimo</p>
+      <figure class="fluxo-n8n">
+        <a href="/assets/fluxo-n8n.png" target="_blank" rel="noopener" aria-label="Abrir o print do workflow em tamanho original">
+          <img src="/assets/fluxo-n8n.png" width="1063" height="433" alt="Três nós conectados no editor do n8n: Receber empréstimo, Formatar confirmação e Gravar confirmação na API.">
+        </a>
+        <figcaption>Webhook → Edit Fields → HTTP Request</figcaption>
+      </figure>
+      <h3>Confirmações registradas</h3>
+      <ul id="confirmacoes-n8n" class="registros-integracao"></ul>
+    </section>
+    <p id="status-integracao" class="mensagem" role="status"></p>
+    <button type="button" id="atualizar-integracao" class="secundario">Atualizar registros</button>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,46 @@
+type Livro {
+  id: Int!
+  titulo: String!
+  autor: String!
+  disponivel: Boolean!
+}
+
+type Leitor {
+  id: Int!
+  nome: String!
+}
+
+type Emprestimo {
+  id: Int!
+  leitorId: Int!
+  livroId: Int!
+  titulo: String!
+  registradoEm: String!
+  devolvidoEm: String
+}
+
+type Atividade {
+  id: Int!
+  eventoId: Int!
+  emprestimoId: Int!
+  livroTitulo: String!
+  leitorNome: String!
+  tipo: String!
+  etapa: String!
+  detalhe: String!
+  registradoEm: String!
+}
+
+type Query {
+  livros(somenteDisponiveis: Boolean = false): [Livro!]!
+  leitores: [Leitor!]!
+  emprestimosPorLeitor(leitorId: Int!): [Emprestimo!]!
+  atividades: [Atividade!]!
+}
+
+type Mutation {
+  cadastrarLivro(titulo: String!, autor: String!): Livro!
+  cadastrarLeitor(nome: String!): Leitor!
+  registrarEmprestimo(leitorId: Int!, livroId: Int!): Emprestimo!
+  registrarDevolucao(emprestimoId: Int!): Emprestimo!
+}

@@ -1,0 +1,65 @@
+services:
+  api:
+    image: biblioteca-grupo3-python
+    build: .
+    environment:
+      BIBLIOTECA_HOST: 0.0.0.0
+      BIBLIOTECA_DB: /dados/biblioteca.sqlite3
+      AMQP_URL: amqp://biblioteca:biblioteca-demo@rabbitmq:5672/%2F
+    ports:
+      - '127.0.0.1:8000:8000'
+    volumes:
+      - biblioteca_dados:/dados
+      - ./web:/app/web:ro
+    healthcheck:
+      test: ['CMD', 'python', '-c', 'from urllib.request import urlopen; urlopen("http://127.0.0.1:8000/")']
+      interval: 3s
+      timeout: 2s
+      retries: 10
+
+  consumidor:
+    image: biblioteca-grupo3-python
+    pull_policy: never
+    command: ['python', '-m', 'mensageria.consumidor']
+    environment:
+      BIBLIOTECA_DB: /dados/biblioteca.sqlite3
+      AMQP_URL: amqp://biblioteca:biblioteca-demo@rabbitmq:5672/%2F
+      N8N_WEBHOOK_URL: http://n8n:5678/webhook/biblioteca-emprestimos
+    volumes:
+      - biblioteca_dados:/dados
+    depends_on:
+      api:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  rabbitmq:
+    image: rabbitmq:4.2-management
+    environment:
+      RABBITMQ_DEFAULT_USER: biblioteca
+      RABBITMQ_DEFAULT_PASS: biblioteca-demo
+    ports:
+      - '127.0.0.1:15672:15672'
+    volumes:
+      - rabbitmq_dados:/var/lib/rabbitmq
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:3.4.5
+    environment:
+      GENERIC_TIMEZONE: America/Sao_Paulo
+      TZ: America/Sao_Paulo
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: 'true'
+    ports:
+      - '127.0.0.1:5678:5678'
+    volumes:
+      - n8n_dados:/home/node/.n8n
+
+volumes:
+  biblioteca_dados:
+  rabbitmq_dados:
+  n8n_dados:
