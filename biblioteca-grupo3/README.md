@@ -2,9 +2,23 @@
 
 Trabalho Prático Integrador da disciplina de Integração de Aplicações.
 
-**Integrantes** - Cauê, Killer e Samuel.
+## Integrantes
 
-O sistema permite cadastrar livros e leitores, registrar empréstimos e devoluções e consultar o histórico de cada leitor. Na demonstração, a interface usa **GraphQL**, as movimentações passam pelo **RabbitMQ** e o **n8n** grava a confirmação dos empréstimos. O padrão de integração do grupo é **Message Filter**.
+- **Kauê** — apresenta a API GraphQL e a interface.
+- **Samuel** — apresenta a mensageria RabbitMQ e o Message Filter.
+- **Köhler** — apresenta o workflow no n8n.
+
+## Cenário
+
+Uma biblioteca precisa registrar a circulação dos livros e compartilhar informações sobre os empréstimos com o atendimento. A aplicação permite cadastrar livros e leitores, registrar empréstimos e devoluções e consultar o histórico por leitor. Cada livro cadastrado representa um exemplar. As movimentações são publicadas em uma fila, e os empréstimos geram uma confirmação automática.
+
+## Tecnologias
+
+- **Cliente GraphQL** — HTML, CSS e JavaScript no navegador.
+- **Servidor GraphQL** — Python 3.12, Flask e graphql-core.
+- **Mensageria** — RabbitMQ e a biblioteca Python Pika.
+- **Automação** — n8n com os nós Webhook, Edit Fields e HTTP Request.
+- **Persistência e execução** — SQLite e Docker Compose.
 
 ## Como executar
 
@@ -40,15 +54,19 @@ A fila `biblioteca.movimentacoes` também pode ser consultada no [painel do Rabb
 
 ## Como as integrações funcionam
 
-1. **GraphQL.** O cliente HTML e JavaScript envia consultas e alterações para `POST /graphql`. O schema define as operações e seus campos. O Flask recebe a requisição, o graphql-core executa a operação e o código da biblioteca lê ou atualiza o SQLite.
+1. **GraphQL.** O cliente HTML e JavaScript envia consultas e alterações para `POST /graphql`. O Flask recebe a requisição, o graphql-core executa a operação e o código da biblioteca lê ou atualiza o SQLite. As consultas são `livros`, `leitores`, `emprestimosPorLeitor` e `atividades`. As alterações são `cadastrarLivro`, `cadastrarLeitor`, `registrarEmprestimo` e `registrarDevolucao`.
 2. **RabbitMQ.** A API salva a movimentação e o evento na mesma transação. O produtor Python publica o evento pendente na fila usando Pika. O consumidor recebe a mensagem e verifica o campo `tipo`.
-3. **Message Filter.** Eventos `EMPRESTIMO_REGISTRADO` seguem para o webhook do n8n. Eventos `DEVOLUCAO_REGISTRADA` são marcados como filtrados. Exemplo do conteúdo de uma mensagem:
+3. **n8n.** O **Webhook** recebe a mensagem, **Edit Fields** monta a confirmação e **HTTP Request** envia o resultado de volta à API. A API guarda a confirmação no SQLite, e a interface a exibe consultando o histórico via GraphQL.
 
-   ```json
-   {"eventoId": 1, "emprestimoId": 1, "tipo": "EMPRESTIMO_REGISTRADO"}
-   ```
+## Padrão EIP — Message Filter
 
-4. **n8n.** O **Webhook** recebe a mensagem, **Edit Fields** monta a confirmação e **HTTP Request** envia o resultado de volta à API. A API guarda a confirmação no SQLite, e a interface a exibe consultando o histórico via GraphQL.
+O consumidor aplica o filtro na fila `biblioteca.movimentacoes`. Eventos `EMPRESTIMO_REGISTRADO` seguem para o webhook do n8n. Eventos `DEVOLUCAO_REGISTRADA` são registrados como filtrados e encerram o processamento no consumidor. A disponibilidade do livro é atualizada pela API ao registrar a devolução.
+
+Exemplo de mensagem enviada para a fila:
+
+```json
+{"eventoId": 1, "emprestimoId": 1, "tipo": "EMPRESTIMO_REGISTRADO"}
+```
 
 ## Onde encontrar cada parte do código
 
